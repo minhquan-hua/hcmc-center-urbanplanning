@@ -131,6 +131,7 @@
 
     banDo.on('click', function (e) {
       if (S.tam() !== TAM) return;
+      if (S.lt && S.lt.trung(e.point)) return; // chấm Learning tour được ưu tiên
       // hạ tầng được ưu tiên nhấp trước điểm chiến lược và ranh giới
       // (riêng khi nhấp đúng tâm chấm điểm chiến lược mà chỉ có tuyến chạy ngang qua, như Cần Thơ, thì chọn điểm)
       var ht = S.htTnb && S.htTnb.trung(e.point);

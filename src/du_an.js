@@ -124,6 +124,7 @@
       banDo.on('mouseleave', id, function () { banDo.getCanvas().style.cursor = ''; });
     });
     banDo.on('click', function (e) {
+      if (S.lt && S.lt.trung(e.point)) return; // chấm Learning tour được ưu tiên
       // nhấp trúng tuyến hay bến đường thủy thì để lớp đó xử lý
       if (S.thuy && S.thuy.trung(e.point)) { dangChon = null; return; }
       var ma = trung(e.point);

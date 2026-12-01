@@ -140,6 +140,7 @@
 
   function mo(ma) {
     if (!buoc[ma] || !buoc[ma].length) return;
+    if (S.lt) S.lt.dong();
     var canTam = laVung(ma) ? 'vung' : 'trung-tam';
     if (S.tam && S.tam() !== canTam) S.datTam(canTam);
     dangMo = ma;

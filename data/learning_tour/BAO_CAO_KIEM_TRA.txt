@@ -1,0 +1,26 @@
+BÁO CÁO KIỂM TRA LEARNING TOUR
+Tạo lúc: 01/12/2026 11:28 (file này do máy tạo, đừng sửa tay)
+
+Số chặng: 6. Số điểm: 17. Số bước khi bấm Tiếp (điểm thuộc nhiều chặng được đi qua nhiều lần): 18.
+Theo tầm: trung-tam: 8, vung: 7, tay-nam-bo: 2.
+Chấm trùng chỗ (website tự tách sang hai bên): Đại học Kinh tế TP.HCM (UEH) - cơ sở 232/6 Võ Thị Sáu và Viện Đô thị thông minh và Quản lý (ISCM - UEH).
+
+CẢNH BÁO (1):
+  - diem.csv dòng 17 (Trường Ái Linh (Ái Linh School)): chưa có link nguồn (cột "nguon")
+
+ĐIỂM CẦN KIỂM CHỨNG (15):
+  - Bảo tàng Chứng tích Chiến tranh
+  - Địa đạo Củ Chi (khu Bến Đình)
+  - Chợ nổi Cái Răng (Cần Thơ)
+  - Đại học Kinh tế TP.HCM (UEH) - cơ sở 232/6 Võ Thị Sáu
+  - Khu Nông nghiệp công nghệ cao TP.HCM (Củ Chi)
+  - Đại học Nông Lâm TP.HCM
+  - Trường Đại học Quốc tế Miền Đông (EIU)
+  - Trung tâm Hành chính tập trung (Thành phố mới Bình Dương)
+  - Barista School
+  - Viện Đô thị thông minh và Quản lý (ISCM - UEH)
+  - Alluvia Chocolate - Trang trại ca cao (Đồng Tháp)
+  - Chợ Bến Thành
+  - Tour đêm sông Sài Gòn (buýt sông Bạch Đằng - Linh Đông)
+  - Trường Ái Linh (Ái Linh School)
+  - Trường Đại học Fulbright Việt Nam

@@ -214,3 +214,12 @@ bd_khong_tim_thay,Không tìm thấy file,File not found
 bd_canh_bao,Một số poster chưa hiện được hoặc còn lỗi:,Some posters could not be shown or have problems:
 bd_mo_poster,Mở poster,Open poster
 bd_bo_ghim,Bỏ ghim,Remove pin
+lt_nut,Learning tour,Learning tour
+lt_ve_ds,← Danh sách,← All stops
+lt_gioi_thieu,Bấm Bắt đầu hoặc chọn một điểm. Bản đồ sẽ tự chuyển tầm và bay tới điểm đó.,Press Start or pick a stop. The map switches view and flies there for you.
+lt_bat_dau,Bắt đầu,Start
+lt_ket_thuc,Về danh sách,Back to the list
+lt_chu_sao,*: cần kiểm chứng.,*: needs verification.
+lt_chua_nguon,Chưa có nguồn.,No source yet.
+lt_nhom,"Viền vàng trên bản đồ, các điểm nằm sát nhau:","Yellow rings on the map, stops located side by side:"
+lt_canh_bao,Một số dòng trong dữ liệu tour bị bỏ qua hoặc còn lỗi:,Some rows of the tour data were skipped or have problems:

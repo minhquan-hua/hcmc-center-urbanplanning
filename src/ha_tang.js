@@ -147,6 +147,7 @@
 
     banDo.on('click', function (e) {
       if (S.tam() !== 'vung') return;
+      if (S.lt && S.lt.trung(e.point)) return; // chấm Learning tour được ưu tiên
       var ma = trung(e.point);
       if (ma) chon_(ma); else boChon(true);
     });

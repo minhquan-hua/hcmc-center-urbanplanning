@@ -164,6 +164,7 @@
       banDo.on('mouseleave', id, function () { banDo.getCanvas().style.cursor = ''; });
     });
     banDo.on('click', function (e) {
+      if (S.lt && S.lt.trung(e.point)) return; // chấm Learning tour được ưu tiên
       var ma = trung(e.point);
       if (ma) chon(ma, false);
       else if (dangChon) {

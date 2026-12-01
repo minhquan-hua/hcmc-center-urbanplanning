@@ -133,6 +133,7 @@
     });
     banDo.on('click', function (e) {
       if (!dangBat) return;
+      if (S.lt && S.lt.trung(e.point)) return; // chấm Learning tour được ưu tiên
       // nhấp trúng một dự án thì để lớp dự án xử lý
       if (S.duAn && S.duAn.trung(e.point)) return;
       if (S.thuy && S.thuy.trung(e.point)) return;

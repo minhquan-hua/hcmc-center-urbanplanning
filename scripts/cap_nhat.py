@@ -9,6 +9,7 @@ Chỉ dùng thư viện có sẵn của Python, không cần cài thêm gì.
 import csv
 import json
 import math
+import re
 import sys
 import time
 import unicodedata
@@ -1515,6 +1516,134 @@ def kiem_tra_bang_den():
     return len(canh_bao)
 
 
+# ---------------------------------------------------------------- Learning tour
+LT = GOC / 'data' / 'learning_tour'
+LT_TAM = {  # khung giới hạn bản đồ của từng tầm (giống src/app.js): tây, nam, đông, bắc
+    'trung-tam': (106.62, 10.70, 106.83, 10.86),
+    'vung': (104.6, 8.2, 108.8, 12.9),
+    'tay-nam-bo': (100.0, 4.0, 110.5, 16.0),
+}
+LT_KIEU = ['điểm', 'dùng lại', 'nhóm']
+LT_DUNG_LAI = {  # file CSV ghi trong hinh_tham_so -> file hình website dùng
+    'data/vung/ha_tang.csv': 'data/vung/ha_tang.geojson',
+    'data/giao_thong/tuyen_thuy.csv': 'data/giao_thong/duong_thuy.geojson',
+    'data/tay_nam_bo/ha_tang.csv': 'data/tay_nam_bo/ha_tang.geojson',
+}
+
+
+def kiem_tra_learning_tour():
+    print('\n=== LEARNING TOUR ===')
+    chang = doc_csv(LT / 'chang.csv', ['ma', 'thu_tu', 'ten_vi', 'ten_en', 'mau', 'cau_dan_vi', 'cau_dan_en'])
+    diem = doc_csv(LT / 'diem.csv', ['ma', 'chang', 'thu_tu', 'ten_vi', 'ten_en', 'tam', 'kinh_do', 'vi_do',
+                                     'hinh_kieu', 'hinh_tham_so', 'gioi_thieu_vi', 'gioi_thieu_en', 'cau_hoi_vi',
+                                     'cau_hoi_en', 'nguon_ten', 'nguon_ten_en', 'nguon', 'ngay_cap_nhat', 'da_kiem_chung'])
+    loi, canh_bao = [], []
+    ma_chang = set()
+    for c in chang:
+        vt = f'chang.csv dòng {c["_dong"]}'
+        if not c['ma'] or not c['ten_vi']:
+            loi.append(f'{vt}: thiếu mã (cột "ma") hoặc tên (cột "ten_vi")')
+        if c['ma'] in ma_chang:
+            loi.append(f'{vt}: mã chặng "{c["ma"]}" bị trùng')
+        ma_chang.add(c['ma'])
+        try:
+            float(c['thu_tu'])
+        except ValueError:
+            loi.append(f'{vt}: "thu_tu" phải là con số (1, 2, 3...)')
+        if not re.fullmatch(r'#[0-9a-fA-F]{6}|#[0-9a-fA-F]{3}', c['mau']):
+            loi.append(f'{vt}: màu "{c["mau"]}" ở cột "mau" phải có dạng #3c8d2f')
+        if not c['ten_en'] or not c['cau_dan_en']:
+            canh_bao.append(f'{vt}: chưa có tiếng Anh (cột "ten_en" hoặc "cau_dan_en"); bản tiếng Anh sẽ hiện tiếng Việt')
+
+    ma_diem = {}
+    for d in diem:
+        vt = f'diem.csv dòng {d["_dong"]} ({d["ten_vi"] or d["ma"]})'
+        if not d['ma'] or not d['ten_vi']:
+            loi.append(f'{vt}: thiếu mã (cột "ma") hoặc tên (cột "ten_vi")')
+        if d['ma'] in ma_diem:
+            loi.append(f'{vt}: mã "{d["ma"]}" bị trùng')
+        ma_diem[d['ma']] = d
+        cac = [x.strip() for x in d['chang'].split('|') if x.strip()]
+        if not cac or any(x not in ma_chang for x in cac):
+            loi.append(f'{vt}: cột "chang" phải là mã có trong chang.csv ({", ".join(sorted(ma_chang))}); '
+                       f'điểm thuộc nhiều chặng thì ngăn bằng dấu |, ví dụ c3|c4')
+        try:
+            float(d['thu_tu'])
+        except ValueError:
+            loi.append(f'{vt}: "thu_tu" phải là con số (1, 2, 3...)')
+        if d['tam'] not in LT_TAM:
+            loi.append(f'{vt}: cột "tam" phải là một trong: {", ".join(LT_TAM)}')
+        try:
+            x, y = float(d['kinh_do']), float(d['vi_do'])
+            k = LT_TAM.get(d['tam'])
+            if not (100 <= x <= 111 and 4 <= y <= 17):
+                loi.append(f'{vt}: tọa độ nằm ngoài vùng bản đồ. Có thể đã đảo kinh độ và vĩ độ: '
+                           f'ở TP.HCM kinh độ khoảng 106,7 và vĩ độ khoảng 10,8.')
+            elif k and not (k[0] <= x <= k[2] and k[1] <= y <= k[3]):
+                loi.append(f'{vt}: tọa độ nằm ngoài khung bản đồ của tầm "{d["tam"]}"; hãy đổi cột "tam" (ví dụ sang vung)')
+        except ValueError:
+            loi.append(f'{vt}: "kinh_do" và "vi_do" phải là con số dùng dấu chấm, ví dụ 106.7135 và 10.7790')
+        kieu = d['hinh_kieu'] or 'điểm'
+        if kieu not in LT_KIEU:
+            loi.append(f'{vt}: cột "hinh_kieu" phải là một trong: {", ".join(LT_KIEU)}')
+        elif kieu == 'dùng lại':
+            tep_csv, _, ma_goc = d['hinh_tham_so'].partition(':')
+            tep_csv, ma_goc = tep_csv.strip(), ma_goc.strip()
+            if tep_csv not in LT_DUNG_LAI or not ma_goc:
+                loi.append(f'{vt}: "hinh_tham_so" phải có dạng "data/vung/ha_tang.csv: vsip-2" '
+                           f'(file dùng được: {", ".join(LT_DUNG_LAI)})')
+            else:
+                gj = GOC / LT_DUNG_LAI[tep_csv]
+                co = gj.exists() and any(
+                    f['properties'].get('ma') == ma_goc and f['geometry']['type'] not in ('Point', 'MultiPoint')
+                    for f in json.loads(gj.read_text(encoding='utf-8'))['features'])
+                if not co:
+                    canh_bao.append(f'{vt}: không tìm thấy hình của mã "{ma_goc}" trong {LT_DUNG_LAI[tep_csv]}; '
+                                    f'website sẽ chỉ vẽ một điểm')
+        if d['nguon'] and not all(u.strip().startswith('http') for u in d['nguon'].split(' | ')):
+            loi.append(f'{vt}: cột "nguon" phải là đường link bắt đầu bằng http; nhiều link thì ngăn bằng " | "')
+        if not d['nguon']:
+            canh_bao.append(f'{vt}: chưa có link nguồn (cột "nguon")')
+        if not d['gioi_thieu_vi'] or not d['cau_hoi_vi']:
+            loi.append(f'{vt}: thiếu lời giới thiệu ("gioi_thieu_vi") hoặc câu hỏi ("cau_hoi_vi")')
+        if not d['ten_en'] or not d['gioi_thieu_en'] or not d['cau_hoi_en']:
+            canh_bao.append(f'{vt}: chưa đủ tiếng Anh (ten_en, gioi_thieu_en, cau_hoi_en); bản tiếng Anh sẽ hiện tiếng Việt')
+        if d['da_kiem_chung'] not in KIEM_CHUNG_HOP_LE:
+            loi.append(f'{vt}: cột "da_kiem_chung" phải là "có" hoặc "cần kiểm chứng"')
+    for d in diem:
+        if (d['hinh_kieu'] or '') == 'nhóm':
+            la = [m.strip() for m in d['hinh_tham_so'].split('|') if m.strip() and m.strip() not in ma_diem]
+            if la or not d['hinh_tham_so'].strip():
+                loi.append(f'diem.csv dòng {d["_dong"]} ({d["ten_vi"]}): "hinh_tham_so" của kiểu "nhóm" phải là mã các điểm '
+                           f'cùng nhóm, ngăn bằng dấu | (mã lạ: {", ".join(la) or "trống"})')
+    # các chấm trùng toạ độ: website tự tách sang hai bên, chỉ báo để biết
+    trung = {}
+    for d in diem:
+        trung.setdefault((d['tam'], d['kinh_do'], d['vi_do']), []).append(d['ten_vi'])
+    ghi_trung = [' và '.join(v) for v in trung.values() if len(v) > 1]
+    if loi:
+        raise LoiDuLieu('Dữ liệu Learning tour (data/learning_tour/) có lỗi:\n  - ' + '\n  - '.join(loi))
+
+    can_kc = [d['ten_vi'] for d in diem if d['da_kiem_chung'] != 'có']
+    so_buoc = sum(len([x for x in d['chang'].split('|') if x.strip()]) for d in diem)
+    bao_cao = [
+        'BÁO CÁO KIỂM TRA LEARNING TOUR',
+        f'Tạo lúc: {time.strftime("%d/%m/%Y %H:%M")} (file này do máy tạo, đừng sửa tay)',
+        '',
+        f'Số chặng: {len(chang)}. Số điểm: {len(diem)}. Số bước khi bấm Tiếp (điểm thuộc nhiều chặng được đi qua nhiều lần): {so_buoc}.',
+        'Theo tầm: ' + ', '.join(f'{t}: {sum(1 for d in diem if d["tam"] == t)}' for t in LT_TAM) + '.',
+        'Chấm trùng chỗ (website tự tách sang hai bên): ' + ('; '.join(ghi_trung) or 'không có') + '.',
+        '',
+        f'CẢNH BÁO ({len(canh_bao)}):', *[f'  - {s}' for s in canh_bao],
+        '',
+        f'ĐIỂM CẦN KIỂM CHỨNG ({len(can_kc)}):', *[f'  - {s}' for s in can_kc],
+        '',
+    ]
+    (LT / 'BAO_CAO_KIEM_TRA.txt').write_text('\n'.join(bao_cao), encoding='utf-8')
+    print('\n' + '\n'.join(bao_cao))
+    return len(canh_bao)
+
+
 def main():
     try:
         sys.stdout.reconfigure(encoding='utf-8', errors='replace')
@@ -1532,6 +1661,7 @@ def main():
         so_canh_bao += xu_ly_tay_nam_bo('--tai-lai' in sys.argv)
         so_canh_bao += xu_ly_ha_tang_tnb('--tai-lai' in sys.argv)
         so_canh_bao += kiem_tra_bang_den()
+        so_canh_bao += kiem_tra_learning_tour()
     except LoiDuLieu as e:
         print(f'\nDỪNG LẠI: {e}')
         return 1
